@@ -199,6 +199,10 @@ body.port #toast{left:calc(var(--sl) + 12px);right:calc(var(--sr) + 130px);width
 #locB span i{display:block;font:400 19px/1.2 "Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC","SimSun",serif;font-style:normal;color:#f6e8b0;letter-spacing:.3em;margin-top:1px;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 0 10px #000}
 body.port #locB{top:calc(var(--st) + 330px)}
 @media (max-height:720px){body.port #locB{top:calc(var(--st) + 262px)}body.port #locB span b{font-size:19px}body.port #locB span i{font-size:15px}body.port #toast div:nth-last-child(n+2){display:none}}
+#cutBan i.zh{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC","SimSun",serif;font-size:21px;color:var(--gold);letter-spacing:6px;margin:0}
+#cutBan em{display:block;font-style:normal;font-size:13px;color:#d8f0e0;margin-top:6px;font-family:'Philosopher',serif;white-space:normal;max-width:min(86vw,520px);line-height:1.25}
+body.bint #locB{opacity:0!important;transition:none}
+#cutBan b,#cutBan i,#cutBan em{text-shadow:0 0 6px #000,0 0 3px #000,0 2px 4px #000}
 
 </style>
 </head>
@@ -6401,7 +6405,7 @@ function qSupply(dt) {
 const _updXg = updX;
 updX = function (dt) { _updXg(dt); qSupply(dt); };
 
-/* ===== 07d_xi: tên địa điểm 2 hàng Việt/Trung · Chống đỡ (parry) · dư ảnh khi né ===== */
+/* ===== 07d_xi: tên địa điểm 2 hàng Việt/Trung · Phản kích (parry) · dư ảnh khi né ===== */
 const ZH = {
   'Thải Hà Sơn · Thất Huyền Môn': '彩霞山 · 七玄门', 'Ngũ Lý Câu': '五里沟', 'Luyện Cốt Nhai': '炼骨崖', 'Thải Hà Sơn': '彩霞山', 'Thần Thủ Cốc': '神手谷', 'Lạc Nhật Phong': '落日峰', 'Thất Huyền Môn': '七玄门',
   'Gia Nguyên Thành & Thái Nhạc Sơn Mạch': '嘉元城 · 太岳山脉', 'Gia Nguyên Thành': '嘉元城', 'Hoàng Phong Cốc': '黄枫谷', 'Bách Dược Viên': '百药园', 'Thái Nhạc Sơn Mạch': '太岳山脉',
@@ -6423,24 +6427,24 @@ const ZH = {
 };
 function zhOf(vi) { if (ZH[vi]) return ZH[vi]; const ps = String(vi).split(' · '); if (ps.length < 2) return ''; const o = []; for (const p of ps) { if (!ZH[p]) return ''; o.push(ZH[p]); } return o.join(' · '); }
 
-/* ---- Chống đỡ: bấm Đánh đúng lúc đòn trúng → không mất máu, choáng kẻ địch xung quanh 1 giây ---- */
+/* ---- Phản kích: bấm Đánh đúng lúc đòn trúng → không mất máu, choáng kẻ địch xung quanh 1 giây ---- */
 const PARRY = { win: .5, cd: 1.1, rad: 170 };
 function doParry(src) {
   P.parryT = 0; P.inv = max(P.inv, .4); P.flash = .1;
   let n = 0; for (const m of G.mons) { if (m.dead || m.clone || m.dummy || m.inv) continue; if (hyp(m.x - P.x, m.y - P.y) > PARRY.rad + (m.r || 0)) continue; m.st = m.st || {}; m.st.stun = max(m.st.stun || 0, m.boss ? .5 : 1); n++; if (m.state === 'idle' && !m.boss) m.state = 'chase'; }
   if (src && src.x !== undefined && !src.boss) { const a = atan2(src.y - P.y, src.x - P.x); src.kx = cos(a) * 140; src.ky = sin(a) * 140; src.kt = max(src.kt || 0, .12); }
-  addFx({ k: 'ring', x: P.x, y: P.y, r: PARRY.rad, max: .45, col: '#ffe27a', w: 5 }); addFx({ k: 'ring', x: P.x, y: P.y, r: PARRY.rad * .6, max: .3, col: '#fff7d0', w: 3 });
-  emit(P.x, P.y, 26, 10, { col: ['#ffe27a', '#fff', '#7fe8c8'], sp0: 70, sp1: 190, l0: .2, l1: .5 });
-  addText(P.x, P.y - 42, 'Chống đỡ!', '#ffe27a', true, 70); sfx('hit'); sfx('buff'); shake(4); vib(35); G.parryN = (G.parryN | 0) + 1;
+  addFx({ k: 'ring', x: P.x, y: P.y, r: PARRY.rad, max: .45, col: '#4be39a', w: 5 }); addFx({ k: 'ring', x: P.x, y: P.y, r: PARRY.rad * .6, max: .3, col: '#d2ffe6', w: 3 });
+  emit(P.x, P.y, 26, 10, { col: ['#4be39a', '#eafff3', '#9fffd0'], sp0: 70, sp1: 190, l0: .2, l1: .5 });
+  addText(P.x, P.y - 42, 'Phản kích!', '#4be39a', true, 70); sfx('hit'); sfx('buff'); shake(4); vib(35); G.parryN = (G.parryN | 0) + 1;
 }
 const _hurtPi = hurtP;
 hurtP = function (raw, st, src, h) {
   if (G.mode === 'play' && !P.dead && P.parryT > 0 && !(P.inv > 0) && !(P.dodgeT > 0) && !G.god && !(h && (h.noPf || h.noParry || h.dot))) { doParry(src); return false; }
-  if (!G.parryTip && G.mode === 'play') { G.parryTip = 1; toast('Mẹo: bấm Đánh ngay trước khi đòn trúng để Chống đỡ'); }
+  if (!G.parryTip && G.mode === 'play') { G.parryTip = 1; toast('Mẹo: bấm Đánh ngay trước khi đòn trúng để Phản kích'); }
   return _hurtPi(raw, st, src, h);
 };
 
-/* ---- cập nhật: cửa sổ chống đỡ + dư ảnh né ---- */
+/* ---- cập nhật: cửa sổ phản kích + dư ảnh né ---- */
 let _pq = 0;
 const _updXi = updX;
 updX = function (dt) {
@@ -6470,10 +6474,10 @@ drawPlayer = function (Pl) {
   if (Pl.parryT > 0) {
     const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z) - 22 * ZM, k = ZM, a = Pl.face || 0, p = Pl.parryT / PARRY.win, u = 1 - p, tt = G.t;
     ctx.save(); ctx.lineCap = 'round';
-    drawGlow(sx, sy, 40 * k, '#ffe27a', .22 + .16 * sin(tt * 22));
-    ctx.globalAlpha = min(1, p * 3); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.arc(sx, sy, (34 - 16 * u) * k, 0, TAU); ctx.stroke();
-    ctx.globalAlpha = min(1, p * 4); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3.4 * k; ctx.beginPath(); ctx.arc(sx + cos(a) * 12 * k, sy + sin(a) * 6 * k, 21 * k, a - 1.15, a + 1.15); ctx.stroke();
-    ctx.globalAlpha = min(1, p * 3); ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const q = tt * 9 + i * 1.571, r = (30 - 12 * u) * k; ctx.fillRect(sx + cos(q) * r - 1.5 * k, sy + sin(q) * r * .7 - 1.5 * k, 3 * k, 3 * k); }
+    drawGlow(sx, sy, 40 * k, '#4be39a', .22 + .16 * sin(tt * 22));
+    ctx.globalAlpha = min(1, p * 3); ctx.strokeStyle = '#b8ffd8'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.arc(sx, sy, (34 - 16 * u) * k, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = min(1, p * 4); ctx.strokeStyle = '#4be39a'; ctx.lineWidth = 3.4 * k; ctx.beginPath(); ctx.arc(sx + cos(a) * 12 * k, sy + sin(a) * 6 * k, 21 * k, a - 1.15, a + 1.15); ctx.stroke();
+    ctx.globalAlpha = min(1, p * 3); ctx.fillStyle = '#eafff3'; for (let i = 0; i < 4; i++) { const q = tt * 9 + i * 1.571, r = (30 - 12 * u) * k; ctx.fillRect(sx + cos(q) * r - 1.5 * k, sy + sin(q) * r * .7 - 1.5 * k, 3 * k, 3 * k); }
     ctx.restore();
   }
 };
@@ -6487,6 +6491,141 @@ spawnMon = function (id, x, y, o) {
   if (e && e.boss && e.b && e.b.mortal && !o.copy && !e.mortalX) { e.mortalX = 1; e.mortal = 1; if (!o.hp) e.hp = e.hpMax = Math.round(e.hpMax * MORTAL_K.hp); e.atk *= MORTAL_K.atk; e.def = Math.round(e.def * MORTAL_K.def); }
   return e;
 };
+
+/* ===== 07d_xj: màn đánh boss riêng (cảnh mở màn, sắc trời, hiệu ứng) · khi đánh boss mọi NPC và quái nhỏ biến mất ===== */
+/* [Hán tự, danh hiệu, lời thoại, phong cách, màu] */
+const BSCENE = {
+  mocu: ['墨居人', 'Lão Quái Dược Sơn', 'Tiểu tử, hái thuốc của lão phu còn dám bước vào sơn cốc này sao?', 'dark', '#b8a47a'],
+  giatl: ['假天龍', 'Giả Long Trấn Cốc', 'Bảo vật nơi đây chỉ có Thiên Long ta mới được chạm vào!', 'beast', '#ffcf5a'],
+  kimq: ['金光上人', 'Kim Quang Hộ Thể', 'Kim quang này bất phá, ngươi lấy gì địch lại?', 'gold', '#ffd24a'],
+  hoyao: ['虎妖', 'Hổ Yêu Hạ Sơn', 'Grào… mùi huyết nhục tươi sống!', 'beast', '#ff9a3a'],
+  lucsh: ['陸師兄', 'Cố Nhân Chặn Đường', 'Sư đệ, đường đi đến đây là hết.', 'sword', '#9ad0ff'],
+  omv: ['墨蛟', 'Giao Long Thủ Điện', 'Ngao——! Kẻ nào xâm phạm điện đá?', 'water', '#4ab0ff'],
+  tamma: ['心魔', 'Tâm Ma Hiện Thân', 'Ngươi là ta, ta là ngươi… chạy đâu cho thoát?', 'demon', '#b05aff'],
+  thietla: ['鐵羅', 'Thiết Giáp Sát Thần', 'Dưới tay ta, chưa ai toàn mạng rời khỏi.', 'dark', '#ff7a5a'],
+  bangyao: ['冰妖', 'Hàn Băng Yêu Chủ', 'Lạnh quá đúng không? Rồi sẽ không còn cảm giác nữa.', 'ice', '#9fe6ff'],
+  thanhvan: ['青雯', 'Thanh Phong Kiếm Ảnh', 'Gió nổi lên rồi, đón chiêu!', 'wind', '#7fe8c8'],
+  diepxa: ['葉蛇', 'Độc Xà Ẩn Diệp', 'Xì… độc của ta không có thuốc giải.', 'poison', '#7aff5a'],
+  lypv: ['李破雲', 'Phá Vân Kiếm Khách', 'Kiếm của ta chém được mây, càng chém được ngươi.', 'sword', '#ffe27a'],
+  aoduong: ['歐陽飛天', 'Phi Thiên Lôi Sát', 'Tiếng sấm này là bản nhạc tiễn ngươi.', 'thunder', '#ffe27a'],
+  tonnc: ['孫二狗', 'Địa Đầu Xà Phàm Tục', 'Thằng nhóc, giao đồ ra rồi cút!', 'dark', '#c9a888'],
+  ngulinh: ['御靈宗修士', 'Ngự Linh Truy Sát', 'Linh thú của ta đã ngửi thấy mùi ngươi.', 'ghost', '#7fe8c8'],
+  vthien: ['王蟬', 'Ảnh Thiền Phục Kích', 'Ta đã đợi ngươi ở đây rất lâu rồi.', 'dark', '#cfa0ff'],
+  ngotx: ['吳仙師', 'Tiên Sư Lôi Pháp', 'Tu vi nông cạn, còn dám múa rìu qua mắt thợ?', 'thunder', '#9ad0ff'],
+  mdtl: ['魔道長老', 'Ma Đạo Trưởng Lão', 'Hồn phách ngươi, bổn tọa nhận lấy.', 'demon', '#ff4a4a'],
+  anhly: ['嬰狸獸', 'Linh Thú Trấn Đảo', 'Gừ… lãnh địa của ta!', 'beast', '#ffb04a'],
+  gutl: ['古長老', 'Cổ Tu U Hồn', 'Mấy trăm năm rồi mới có kẻ dám vào đây.', 'ghost', '#a0ffd0'],
+  tmkd: ['心魔結丹', 'Tâm Ma Kết Đan', 'Kết đan rồi mà vẫn chưa buông được sao?', 'demon', '#d070ff'],
+  dgiao: ['毒蛟', 'Độc Giao Nổi Sóng', 'Sóng độc cuộn lên, không ai thoát được!', 'poison', '#8aff4a'],
+  diehac: ['妙鶴', 'Ngọc Vân Đạo Nhân', 'Đạo hữu, thứ lỗi cho bần đạo vô lễ.', 'wind', '#bfefff'],
+  phonghi: ['風羲', 'Cuồng Phong Yêu Vương', 'Gió là đôi cánh của ta, ngươi đuổi không kịp!', 'wind', '#9fffe0'],
+  cucam: ['極陰祖師', 'Cực Âm Lão Tổ', 'Âm khí vạn năm, nuốt lấy ngươi trong một hơi.', 'ice', '#8fa0ff'],
+  hcgap: ['玄骨', 'Huyền Cốt Thủ Điện', 'Rắc… rắc… xương cốt cũng biết canh giữ.', 'ghost', '#cfd0ff'],
+  khloi13: ['傀儡守衛', 'Khôi Lỗi Ngoại Điện', 'Kẻ xâm nhập. Bắt đầu tiêu diệt.', 'fire', '#ff8a3a'],
+  tcgtl: ['星宮長老', 'Tinh Cung Trưởng Lão', 'Sao rơi như mưa, hãy ngước nhìn lần cuối.', 'thunder', '#bfe0ff'],
+  huyencot: ['玄骨', 'Huyền Cốt Chặn Lối', 'Qua được ta, mới đến phiên điện sâu.', 'ghost', '#cfd0ff'],
+  wtn: ['溫天仁', 'Ôn Thiên Nhân', 'Một viên cờ nhỏ, cũng đòi nghịch thiên?', 'fire', '#ff6a3a'],
+  thitieu: ['屍梟', 'Thi Tiêu Gào Đêm', 'Khóc đi… tiếng khóc làm ta đói hơn.', 'ghost', '#9fffa0'],
+  tmna: ['心魔元嬰', 'Tâm Ma Nguyên Anh', 'Đã tới Nguyên Anh, ngươi vẫn không thắng nổi chính mình.', 'demon', '#ff5ad0']
+};
+/* mỗi phong cách: hướng bay, kiểu hạt, mật độ, độ tối viền */
+const BSTYLE = {
+  dark: { dir: 'up', sh: 'dot', n: 22, v: .5, sp: 14 }, beast: { dir: 'side', sh: 'streak', n: 18, v: .42, sp: 160 },
+  gold: { dir: 'up', sh: 'dot', n: 34, v: .3, sp: 26 }, sword: { dir: 'diag', sh: 'streak', n: 16, v: .4, sp: 260 },
+  water: { dir: 'up', sh: 'ring', n: 24, v: .4, sp: 40 }, demon: { dir: 'up', sh: 'wisp', n: 24, v: .6, sp: 30 },
+  ice: { dir: 'down', sh: 'shard', n: 36, v: .4, sp: 50 }, wind: { dir: 'side', sh: 'streak', n: 28, v: .3, sp: 340 },
+  poison: { dir: 'up', sh: 'wisp', n: 24, v: .45, sp: 22 }, thunder: { dir: 'down', sh: 'streak', n: 14, v: .5, sp: 420, bolt: 1 },
+  ghost: { dir: 'up', sh: 'wisp', n: 26, v: .5, sp: 34 }, fire: { dir: 'up', sh: 'dot', n: 34, v: .4, sp: 80 }
+};
+function bossFightOn() { const e = G.bossE; return !!(e && !e.dead && e.hp > 0 && G.mons.includes(e)); }
+function bsceneOf(e) {
+  return BSCENE[e.id] || [e.name || '', 'Cường Địch', 'Hãy đón chiêu!', 'dark', '#ffb3a0'];
+}
+/* ---- khi đánh boss: quái nhỏ + NPC biến mất, không sinh thêm ---- */
+function clearMinor(boss) {
+  let n = 0; const gone = new Set();
+  for (let i = G.mons.length - 1; i >= 0; i--) {
+    const m = G.mons[i]; if (m === boss || m.boss || m.clone || m.dead || m.dummy || m.id === 'dummy' || m.owner === boss) continue;
+    if (m.sp) m.sp.live = max(0, (m.sp.live || 1) - 1);
+    emit(m.x, m.y - 10, 7, 6, { col: ['#cfe', '#fff'], sp0: 20, sp1: 80, l0: .3, l1: .6 }); G.mons.splice(i, 1); gone.add(m); n++;
+  }
+  G.haz = G.haz.filter(h => !gone.has(h.owner));
+  return n;
+}
+const _updNpcsJ = updNpcs;
+updNpcs = function () { _updNpcsJ(); if (bossFightOn()) for (const n of G.npcs) { n.vis = false; n.mark = false; } };
+const _spawnTickJ = spawnTick;
+spawnTick = function (dt) { if (bossFightOn()) { G.spT = .5; return; } return _spawnTickJ(dt); };
+const _qSupplyJ = qSupply;
+qSupply = function (dt) { if (bossFightOn()) return; return _qSupplyJ(dt); };
+const _endBossJ = endBoss;
+endBoss = function (e) { _endBossJ(e); try { updNpcs(); } catch (er) { } };
+
+/* ---- cảnh riêng của từng boss ---- */
+const _startBossJ = startBoss;
+startBoss = function (e) {
+  _startBossJ(e);
+  const sc = bsceneOf(e), st = BSTYLE[sc[3]] || BSTYLE.dark;
+  G.scn = { id: e.id, zh: sc[0], ttl: sc[1], say: sc[2], style: sc[3], col: sc[4], st, k: 0, ps: [], t: 0, fl: 0, bolt: null, nx: 0 };
+  if (!e.escP) { clearMinor(e); try { updNpcs(); } catch (er) { } }
+  const B = G.bossIntro;
+  if (B && B.e === e) {
+    B.T = 2.9;
+    const ban = document.getElementById('cutBan');
+    if (ban) {
+      ban.innerHTML = '<b style="color:' + sc[4] + '">' + (e.name || '') + '</b><i class="zh">' + sc[0] + '</i><i>' + sc[1] + ' · Cấp ' + (e.lv || '?') + '</i><em>“' + sc[2] + '”</em>';
+    }
+    emit(e.x, e.y - 10, 20, 12, { col: [sc[4], '#fff'], sp0: 40, sp1: 160, l0: .3, l1: .8 });
+    addFx({ k: 'ring', x: e.x, y: e.y, r: 150, max: .9, col: sc[4], w: 5 }); addFx({ k: 'ring', x: e.x, y: e.y, r: 90, max: .6, col: '#fff', w: 3 });
+  }
+};
+let _scnLast = 0;
+function scnSpawn(s, W_, H_) {
+  const st = s.st, side = st.dir === 'side', diag = st.dir === 'diag';
+  const p = { l: 0, life: rnd(2.2, 4.2), sz: rnd(1.5, 4.2), r: rnd(.5, 1) };
+  if (st.dir === 'up') { p.x = rnd(0, W_); p.y = H_ + 10; p.vx = rnd(-10, 10); p.vy = -st.sp * rnd(.6, 1.4); }
+  else if (st.dir === 'down') { p.x = rnd(0, W_); p.y = -10; p.vx = rnd(-14, 14); p.vy = st.sp * rnd(.6, 1.4); if (st.sh === 'streak') { p.vx = rnd(-30, 30); p.vy = st.sp * rnd(.7, 1.3); } }
+  else if (side) { const L = Math.random() < .5; p.x = L ? -20 : W_ + 20; p.y = rnd(0, H_); p.vx = (L ? 1 : -1) * st.sp * rnd(.6, 1.3); p.vy = rnd(-20, 20); }
+  else { p.x = rnd(-40, W_); p.y = -10; p.vx = st.sp * rnd(.5, 1); p.vy = st.sp * rnd(.5, 1); }
+  s.ps.push(p);
+}
+function scnDraw() {
+  const s = G.scn; if (!s) return;
+  const now = performance.now(), dt = clamp((now - _scnLast) / 1000, 0, .1); _scnLast = now;
+  const intro = !!G.bossIntro, fight = bossFightOn();
+  document.body.classList.toggle('bint', intro);
+  if (!fight && !intro && s.k < .01) { G.scn = null; return; }
+  const tg = intro ? 1 : fight ? .3 : 0; s.k += (tg - s.k) * min(1, dt * 2.5); s.t += dt;
+  const st = s.st, c = ctx, k = s.k, Wd = W, Hd = H;
+  c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  /* viền tối nhuốm màu boss */
+  const g = c.createRadialGradient(Wd / 2, Hd / 2, min(Wd, Hd) * .28, Wd / 2, Hd / 2, max(Wd, Hd) * .75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, s.col); c.globalAlpha = st.v * k * (.75 + .25 * sin(s.t * 2.2)) * .55; c.fillStyle = g; c.fillRect(0, 0, Wd, Hd);
+  c.globalAlpha = k * (intro ? .22 : .06); c.fillStyle = s.col; c.fillRect(0, 0, Wd, Hd);
+  /* hạt */
+  const want = st.n * (intro ? 1 : .35) * k; s.nx += dt * want / 1.6; while (s.nx >= 1) { s.nx--; if (s.ps.length < 60) scnSpawn(s, Wd, Hd); }
+  for (let i = s.ps.length - 1; i >= 0; i--) {
+    const p = s.ps[i]; p.l += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (st.sh === 'wisp') p.x += sin(p.l * 3 + p.r * 9) * 18 * dt;
+    if (p.l > p.life || p.x < -60 || p.x > Wd + 60 || p.y < -30 || p.y > Hd + 30) { s.ps.splice(i, 1); continue; }
+    const a = min(1, p.l * 2, (p.life - p.l) * 1.5) * k * .85, z = p.sz * (Hd > 500 ? 1.3 : 1);
+    c.globalAlpha = a; c.fillStyle = c.strokeStyle = s.col;
+    if (st.sh === 'dot') { c.fillRect(p.x, p.y, z, z); }
+    else if (st.sh === 'ring') { c.lineWidth = 1.2; c.beginPath(); c.arc(p.x, p.y, z * 1.6, 0, TAU); c.stroke(); }
+    else if (st.sh === 'wisp') { c.globalAlpha = a * .5; c.beginPath(); c.arc(p.x, p.y, z * 2.2, 0, TAU); c.fill(); c.globalAlpha = a; c.fillStyle = '#fff'; c.fillRect(p.x - z * .4, p.y - z * .4, z * .8, z * .8); }
+    else if (st.sh === 'shard') { c.beginPath(); c.moveTo(p.x, p.y - z * 2); c.lineTo(p.x + z, p.y); c.lineTo(p.x, p.y + z * 2); c.lineTo(p.x - z, p.y); c.closePath(); c.fill(); }
+    else { const L = z * 7, d = hyp(p.vx, p.vy) || 1; c.lineWidth = z * .5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx / d * L, p.y - p.vy / d * L); c.stroke(); }
+  }
+  /* sét */
+  if (st.bolt) {
+    s.fl -= dt; if (s.fl <= 0 && !s.bolt) { s.fl = intro ? rnd(.7, 1.4) : rnd(3, 5); const x0 = rnd(Wd * .15, Wd * .85); s.bolt = { t: 0, pts: [[x0, 0]] }; let x = x0, y = 0; while (y < Hd * .7) { x += rnd(-26, 26); y += rnd(24, 44); s.bolt.pts.push([x, y]); } }
+    if (s.bolt) { s.bolt.t += dt; const u = s.bolt.t / .22; if (u >= 1) s.bolt = null; else { const a = (1 - u) * k; c.globalAlpha = a * .22; c.fillStyle = '#fff'; c.fillRect(0, 0, Wd, Hd); c.globalAlpha = a; c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.beginPath(); s.bolt.pts.forEach((q, j) => j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); c.strokeStyle = s.col; c.lineWidth = 5; c.globalAlpha = a * .4; c.stroke(); } }
+  }
+  c.restore();
+}
+const _renderJ = render;
+render = function () { _renderJ(); try { scnDraw(); } catch (er) { G.scn = null; } if (!G.bossIntro) document.body.classList.remove('bint'); };
+const _cutResetJ = cutReset;
+cutReset = function () { G.scn = null; return _cutResetJ.apply(null, arguments); };
 
 /* ===== 08_main: vòng lặp, camera, khởi động ===== */
 const STEP = 1 / 60;
