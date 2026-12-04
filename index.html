@@ -6424,7 +6424,7 @@ const ZH = {
 function zhOf(vi) { if (ZH[vi]) return ZH[vi]; const ps = String(vi).split(' · '); if (ps.length < 2) return ''; const o = []; for (const p of ps) { if (!ZH[p]) return ''; o.push(ZH[p]); } return o.join(' · '); }
 
 /* ---- Chống đỡ: bấm Đánh đúng lúc đòn trúng → không mất máu, choáng kẻ địch xung quanh 1 giây ---- */
-const PARRY = { win: .22, cd: .75, rad: 170 };
+const PARRY = { win: .5, cd: 1.1, rad: 170 };
 function doParry(src) {
   P.parryT = 0; P.inv = max(P.inv, .4); P.flash = .1;
   let n = 0; for (const m of G.mons) { if (m.dead || m.clone || m.dummy || m.inv) continue; if (hyp(m.x - P.x, m.y - P.y) > PARRY.rad + (m.r || 0)) continue; m.st = m.st || {}; m.st.stun = max(m.st.stun || 0, m.boss ? .5 : 1); n++; if (m.state === 'idle' && !m.boss) m.state = 'chase'; }
@@ -6467,7 +6467,15 @@ const _dpXi = drawPlayer;
 drawPlayer = function (Pl) {
   if (Pl.gh && Pl.gh.length) { try { drawGhosts(Pl); } catch (e) { Pl.gh = []; } }
   _dpXi(Pl);
-  if (Pl.parryT > 0) { const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z), k = ZM, a = Pl.face || 0; ctx.save(); ctx.globalAlpha = min(1, Pl.parryT * 7); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(sx + cos(a) * 15 * k, sy - 18 * k + sin(a) * 8 * k, 17 * k, a - 1.05, a + 1.05); ctx.stroke(); ctx.restore(); }
+  if (Pl.parryT > 0) {
+    const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z) - 22 * ZM, k = ZM, a = Pl.face || 0, p = Pl.parryT / PARRY.win, u = 1 - p, tt = G.t;
+    ctx.save(); ctx.lineCap = 'round';
+    drawGlow(sx, sy, 40 * k, '#ffe27a', .22 + .16 * sin(tt * 22));
+    ctx.globalAlpha = min(1, p * 3); ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.arc(sx, sy, (34 - 16 * u) * k, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = min(1, p * 4); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3.4 * k; ctx.beginPath(); ctx.arc(sx + cos(a) * 12 * k, sy + sin(a) * 6 * k, 21 * k, a - 1.15, a + 1.15); ctx.stroke();
+    ctx.globalAlpha = min(1, p * 3); ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const q = tt * 9 + i * 1.571, r = (30 - 12 * u) * k; ctx.fillRect(sx + cos(q) * r - 1.5 * k, sy + sin(q) * r * .7 - 1.5 * k, 3 * k, 3 * k); }
+    ctx.restore();
+  }
 };
 
 /* ---- Boss là Phàm Nhân (chưa tu tiên) yếu hơn: HP −35%, ATK −20%, DEF −25% ---- */
