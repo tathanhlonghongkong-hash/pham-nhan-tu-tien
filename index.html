@@ -203,6 +203,7 @@ body.port #locB{top:calc(var(--st) + 330px)}
 #cutBan em{display:block;font-style:normal;font-size:13px;color:#d8f0e0;margin-top:6px;font-family:'Philosopher',serif;white-space:normal;max-width:min(86vw,520px);line-height:1.25}
 body.bint #locB{opacity:0!important;transition:none}
 #cutBan b,#cutBan i,#cutBan em{text-shadow:0 0 6px #000,0 0 3px #000,0 2px 4px #000}
+body.bint #toast{opacity:0!important}
 
 </style>
 </head>
@@ -6603,8 +6604,6 @@ startBoss = function (e) {
     if (ban) {
       ban.innerHTML = '<b style="color:' + sc[4] + '">' + (e.name || '') + '</b><i class="zh">' + sc[0] + '</i><i>' + sc[1] + ' · Cấp ' + (e.lv || '?') + '</i><em>“' + sc[2] + '”</em>';
     }
-    emit(e.x, e.y - 10, 20, 12, { col: [sc[4], '#fff'], sp0: 40, sp1: 160, l0: .3, l1: .8 });
-    addFx({ k: 'ring', x: e.x, y: e.y, r: 150, max: .9, col: sc[4], w: 5 }); addFx({ k: 'ring', x: e.x, y: e.y, r: 90, max: .6, col: '#fff', w: 3 });
   }
 };
 let _scnLast = 0;
@@ -6628,20 +6627,19 @@ function scnDraw() {
   c.save(); c.setTransform(DPR, 0, 0, DPR, 0, 0);
   /* viền tối nhuốm màu boss */
   const g = c.createRadialGradient(Wd / 2, Hd / 2, min(Wd, Hd) * .28, Wd / 2, Hd / 2, max(Wd, Hd) * .75);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, s.col); c.globalAlpha = st.v * k * (.75 + .25 * sin(s.t * 2.2)) * .55; c.fillStyle = g; c.fillRect(0, 0, Wd, Hd);
-  c.globalAlpha = k * (intro ? .22 : .06); c.fillStyle = s.col; c.fillRect(0, 0, Wd, Hd);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, s.col); c.globalAlpha = st.v * k * (.75 + .25 * sin(s.t * 2.2)) * .32; c.fillStyle = g; c.fillRect(0, 0, Wd, Hd);
   /* hạt */
-  const want = st.n * (intro ? 1 : .35) * k; s.nx += dt * want / 1.6; while (s.nx >= 1) { s.nx--; if (s.ps.length < 60) scnSpawn(s, Wd, Hd); }
+  const want = intro ? st.n * .7 * k : 0; s.nx += dt * want / 1.6; while (s.nx >= 1) { s.nx--; if (s.ps.length < 60) scnSpawn(s, Wd, Hd); }
   for (let i = s.ps.length - 1; i >= 0; i--) {
     const p = s.ps[i]; p.l += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (st.sh === 'wisp') p.x += sin(p.l * 3 + p.r * 9) * 18 * dt;
     if (p.l > p.life || p.x < -60 || p.x > Wd + 60 || p.y < -30 || p.y > Hd + 30) { s.ps.splice(i, 1); continue; }
-    const a = min(1, p.l * 2, (p.life - p.l) * 1.5) * k * .85, z = p.sz * (Hd > 500 ? 1.3 : 1);
+    const a = min(1, p.l * 2, (p.life - p.l) * 1.5) * k * .55, z = p.sz * (Hd > 500 ? 1.3 : 1);
     c.globalAlpha = a; c.fillStyle = c.strokeStyle = s.col;
     if (st.sh === 'dot') { c.fillRect(p.x, p.y, z, z); }
     else if (st.sh === 'ring') { c.lineWidth = 1.2; c.beginPath(); c.arc(p.x, p.y, z * 1.6, 0, TAU); c.stroke(); }
     else if (st.sh === 'wisp') { c.globalAlpha = a * .5; c.beginPath(); c.arc(p.x, p.y, z * 2.2, 0, TAU); c.fill(); c.globalAlpha = a; c.fillStyle = '#fff'; c.fillRect(p.x - z * .4, p.y - z * .4, z * .8, z * .8); }
     else if (st.sh === 'shard') { c.beginPath(); c.moveTo(p.x, p.y - z * 2); c.lineTo(p.x + z, p.y); c.lineTo(p.x, p.y + z * 2); c.lineTo(p.x - z, p.y); c.closePath(); c.fill(); }
-    else { const L = z * 7, d = hyp(p.vx, p.vy) || 1; c.lineWidth = z * .5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx / d * L, p.y - p.vy / d * L); c.stroke(); }
+    else { const L = z * 3, d = hyp(p.vx, p.vy) || 1; c.lineWidth = z * .5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx / d * L, p.y - p.vy / d * L); c.stroke(); }
   }
   /* sét */
   if (st.bolt) {
