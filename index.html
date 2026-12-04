@@ -6437,6 +6437,12 @@ function doParry(src) {
   emit(P.x, P.y, 26, 10, { col: ['#4be39a', '#eafff3', '#9fffd0'], sp0: 70, sp1: 190, l0: .2, l1: .5 });
   addText(P.x, P.y - 42, 'Phản kích!', '#4be39a', true, 70); sfx('hit'); sfx('buff'); shake(4); vib(35); G.parryN = (G.parryN | 0) + 1;
 }
+/* có đòn sắp trúng người chơi? (vùng đánh đang báo trước trong tầm cửa sổ, hoặc phi tiêu địch đang bay tới) */
+function parryThreat() {
+  for (const h of G.haz) if (h.dmg > 0 && !h.noDmg && h.owner !== P && h.t <= PARRY.win + .2) { try { if (inShape(h, P.x, P.y, 34)) return true; } catch (e) { } }
+  for (const j of G.projs) if (j.hostile && hyp(j.x - P.x, j.y - P.y) < 150) return true;
+  return false;
+}
 const _hurtPi = hurtP;
 hurtP = function (raw, st, src, h) {
   if (G.mode === 'play' && !P.dead && P.parryT > 0 && !(P.inv > 0) && !(P.dodgeT > 0) && !G.god && !(h && (h.noPf || h.noParry || h.dot))) { doParry(src); return false; }
@@ -6471,7 +6477,7 @@ const _dpXi = drawPlayer;
 drawPlayer = function (Pl) {
   if (Pl.gh && Pl.gh.length) { try { drawGhosts(Pl); } catch (e) { Pl.gh = []; } }
   _dpXi(Pl);
-  if (Pl.parryT > 0) {
+  if (Pl.parryT > 0 && parryThreat()) {
     const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z) - 22 * ZM, k = ZM, a = Pl.face || 0, p = Pl.parryT / PARRY.win, u = 1 - p, tt = G.t;
     ctx.save(); ctx.lineCap = 'round';
     drawGlow(sx, sy, 40 * k, '#4be39a', .22 + .16 * sin(tt * 22));
