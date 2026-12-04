@@ -192,6 +192,13 @@ body.land{--dk:34px}body.port{--dk:50px}
 body.port #toast{left:calc(var(--sl) + 12px);right:calc(var(--sr) + 130px);width:auto}
 #toast div{display:block;margin:3px 0;padding:3px 9px;font-size:12.5px;line-height:1.3;border-radius:3px;background:linear-gradient(#0f2c20d8,#061510d8);animation-duration:3s}
 #toast div:nth-last-child(n+4){display:none}
+/* tên địa điểm: 2 hàng (Việt / Trung), không nền */
+#locB{height:auto}
+#locB span{background:none;border:0;border-radius:0;box-shadow:none;padding:0;white-space:normal;overflow:visible;line-height:1.15}
+#locB span b{display:block;font:400 24px/1.15 'Sriracha','Philosopher',serif;color:#ffe9a8;letter-spacing:.5px;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 0 10px #000,0 0 18px #0b3524}
+#locB span i{display:block;font:400 19px/1.2 "Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC","SimSun",serif;font-style:normal;color:#f6e8b0;letter-spacing:.3em;margin-top:1px;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 0 10px #000}
+body.port #locB{top:calc(var(--st) + 330px)}
+@media (max-height:720px){body.port #locB{top:calc(var(--st) + 262px)}body.port #locB span b{font-size:19px}body.port #locB span i{font-size:15px}body.port #toast div:nth-last-child(n+2){display:none}}
 
 </style>
 </head>
@@ -3229,7 +3236,7 @@ function updHud(dt) {
   setCd('bP', S.buff.ksd > 0 && S.sel === 'ksd' ? S.buff.ksd : 0, 1.5);
   if (comboN >= 2) { const c = $('combo'); c.classList.remove('hid'); const t = 'Liên Kích ×' + comboN + (comboN >= 20 ? ' (+20%)' : comboN >= 10 ? ' (+10%)' : comboN >= 5 ? ' (+5%)' : ''); if (HC.cb !== t) { HC.cb = t; c.innerHTML = t + '<b></b>'; } c.lastChild.style.transform = 'scaleX(' + clamp(comboT / 2, 0, 1) + ')'; } else $('combo').classList.add('hid');
   const be = G.bossE, bv = !!(be && !be.dead && be.hp > 0 && be.state !== 'idle');
-  if (HC.bv !== bv || (bv && HC.bn !== be)) { HC.bv = bv; HC.bn = bv ? be : null; $('boss').classList.toggle('hid', !bv); if (bv) setTxt('bossN', be.name + ' (Lv ' + be.lv + ')'); }
+  if (HC.bv !== bv || (bv && HC.bn !== be)) { HC.bv = bv; HC.bn = bv ? be : null; $('boss').classList.toggle('hid', !bv); if (bv) setTxt('bossN', be.name + ' (Lv ' + be.lv + ')' + (be.mortal ? ' · Phàm Nhân' : '')); }
   if (bv) setBar('bossF', be.hp / be.hpMax);
   const cv = !!G.comp; if (HC.cc !== cv) { HC.cc = cv; $('compChip').classList.toggle('hid', !cv); if (cv) setTxt('compN', G.comp.name + ' (đồng hành)'); }
   $('bSnd').classList.toggle('off', !SET.sfx && !SET.music);
@@ -3237,7 +3244,7 @@ function updHud(dt) {
   miniT -= dt; if (miniT <= 0) { miniT = .06; drawMini(); }
   $('mini').style.display = SET.mini ? '' : 'none';
 }
-function showBoss(e) { $('boss').classList.remove('hid'); setTxt('bossN', e.name + ' (Lv ' + e.lv + ')'); }
+function showBoss(e) { $('boss').classList.remove('hid'); setTxt('bossN', e.name + ' (Lv ' + e.lv + ')' + (e.mortal ? ' · Phàm Nhân' : '')); }
 function hideBoss() { $('boss').classList.add('hid'); }
 function drawMini() {
   const c = $('mini').getContext('2d'), Zn = G.Z; if (!Zn) return; const w = 96, d = Zn.d, sc = min(90 / d.w, 90 / d.h), ox = (w - d.w * sc) / 2, oy = (w - d.h * sc) / 2;
@@ -3718,7 +3725,7 @@ function locName() {
 }
 function locShow(txt) {
   const e = $('locB'); clearTimeout(locT1); clearTimeout(locT2); e.classList.remove('on');
-  locT1 = setTimeout(() => { e.firstChild.textContent = txt; e.classList.add('on'); locT2 = setTimeout(() => e.classList.remove('on'), 2800); }, 240);
+  locT1 = setTimeout(() => { const zh = typeof zhOf === 'function' ? zhOf(txt) : ''; e.firstChild.innerHTML = '<b>' + txt + '</b>' + (zh ? '<i>' + zh + '</i>' : ''); e.classList.add('on'); locT2 = setTimeout(() => e.classList.remove('on'), 2800); }, 240);
 }
 function locCheck(first) {
   if (!G.Z || !G.locSeen) return; const cur = locName(); if (cur === G.locCur) return; const prev = G.locCur; G.locCur = cur;
@@ -6393,6 +6400,85 @@ function qSupply(dt) {
 }
 const _updXg = updX;
 updX = function (dt) { _updXg(dt); qSupply(dt); };
+
+/* ===== 07d_xi: tên địa điểm 2 hàng Việt/Trung · Chống đỡ (parry) · dư ảnh khi né ===== */
+const ZH = {
+  'Thải Hà Sơn · Thất Huyền Môn': '彩霞山 · 七玄门', 'Ngũ Lý Câu': '五里沟', 'Luyện Cốt Nhai': '炼骨崖', 'Thải Hà Sơn': '彩霞山', 'Thần Thủ Cốc': '神手谷', 'Lạc Nhật Phong': '落日峰', 'Thất Huyền Môn': '七玄门',
+  'Gia Nguyên Thành & Thái Nhạc Sơn Mạch': '嘉元城 · 太岳山脉', 'Gia Nguyên Thành': '嘉元城', 'Hoàng Phong Cốc': '黄枫谷', 'Bách Dược Viên': '百药园', 'Thái Nhạc Sơn Mạch': '太岳山脉',
+  'Huyết Sắc Cấm Địa': '血色禁地', 'Vách Phong': '风崖', 'Mặc Giao Đàm': '墨蛟潭',
+  'Địa Hỏa Chi Ốc': '地火之屋', 'Phòng luyện đan': '炼丹室', 'Đấu trường': '斗场', 'Động của Lâm Sư Huynh': '林师兄洞府',
+  'Hắc Sát Giáo · Tổng Đàn': '黑煞教 · 总坛', 'Sơn đạo': '山道', 'Phòng Tứ Huyết Thị': '四血侍居所', 'Đại điện': '大殿',
+  'Yến Gia & Linh Quặng Sơn': '燕家 · 灵矿山', 'Bãi hỗn chiến Đại Na Di': '大挪移混战场', 'Đài Yến Gia đại hội': '燕家大会台', 'Yến gia trang viên': '燕家庄园', 'Đàn huyết tế Quỷ Linh Môn': '鬼灵门血祭坛', 'Cổng Yến gia': '燕家大门', 'Chuồng ngựa & kho': '马厩与仓库', 'Phòng khách Yến gia': '燕家客厅', 'Cổ Truyền Tống Trận': '古传送阵', 'Kho linh thạch': '灵石仓库', 'Cửa hầm mỏ linh quặng': '灵矿矿洞口', 'Lán thợ mỏ': '矿工棚',
+  'Kim Cổ Nguyên & Tần Phủ': '金古原 · 秦府', 'Kim Cổ Nguyên chiến trường': '金古原战场', 'Tần vương phủ': '秦王府', 'Sân trong Tần phủ': '秦府内院', 'Chợ Tần thành': '秦城集市', 'Cổng Tần phủ': '秦府大门', 'Doanh trại Chính đạo': '正道营地', 'Doanh trại Ma đạo': '魔道营地', 'Động của Tề Vân Tiêu': '齐云霄洞府',
+  'Nguyên Vũ Quốc': '元武国', 'Phủ Tần Như Âm': '秦如音府', 'Phường thị Nguyên Vũ': '元武坊市', 'Cổng thành Nguyên Vũ': '元武城门', 'Khách điếm Nguyên Vũ': '元武客栈',
+  'Tiểu Hoàn Đảo & Nội Tinh Hải': '小环岛 · 内星海', 'Cầu đá nối các đảo': '连岛石桥', 'Bến thuyền Tiểu Hoàn': '小环渡口', 'Bãi trận pháp Cổ Trưởng Lão': '古长老阵法场', 'Lục Liên Điện': '六莲殿', 'Bến thuyền săn Anh Lý Thú': '英鲤兽猎船埠', 'Phường thị Tiểu Hoàn': '小环坊市', 'Động phủ Hàn Lập': '韩立洞府', 'Khách điếm tán tu': '散修客栈', 'Hải Viên Đảo: động bế quan': '海圆岛 · 闭关洞府',
+  'Thiên Tinh Thành': '天星城', 'Tinh Cung': '星宫', 'Phường thị trung tâm': '中心坊市', 'Khu động phủ cho thuê': '洞府租赁区', 'Đấu trường Thiên Tinh': '天星斗场', 'Bến cảng nội thành': '内城港口', 'Chợ yêu đan': '妖丹市场', 'Cổng Nam': '南门', 'Bảo Khí Các': '宝器阁', 'Đan Dược Các': '丹药阁', 'Kho Tinh Cung': '星宫仓库', 'Xưởng chế con rối & pháp trận': '傀儡与阵法工坊', 'Tháp Truyền Tống Ngoại Tinh Hải': '外星海传送塔',
+  'Ngoại Tinh Hải (Vụ Trung Đảo · Kỳ Uyên Đảo)': '外星海 · 雾中岛 · 奇渊岛', 'Bãi săn Nghê Thường Thảo': '霓裳草猎场', 'Trận pháp sương mù': '迷雾阵法', 'Đài Quy yêu độ kiếp': '龟妖渡劫台', 'Kỳ Uyên Đảo: trạm khai phát': '奇渊岛 · 开发站', 'Phường thị Ngoại Tinh Hải': '外星海坊市', 'Bến tàu tán tu': '散修码头', 'Cảng truyền tống Ngoại Tinh Hải': '外星海传送港', 'Hang động Phong Hi': '风希洞穴', 'Động phủ Vụ Trung Đảo': '雾中岛洞府',
+  'Diệu Âm Môn & Hoang Đảo': '妙音门 · 荒岛', 'Lâm Thiên Tôi Trúc': '临天淬竹', 'Hoang đảo: tàn tích cổ': '荒岛 · 古遗迹', 'Diệu Âm Điện': '妙音殿', 'Bến thuyền Diệu Âm': '妙音渡口', 'Sơn môn Diệu Âm Môn': '妙音门山门', 'Viện trưởng lão': '长老院', 'Xưởng luyện khí & chế phù': '炼器制符坊', 'Lầu Cầm Âm': '琴音楼', 'Động Huyền Cốt': '玄骨洞',
+  'Hư Thiên Điện · Ngoại Điện': '虚天殿 · 外殿', 'Đại sảnh chư đạo hội tụ': '诸道汇聚大厅', 'Khôi lỗi đường': '傀儡堂', 'Vườn Cửu Khúc Linh Sâm': '九曲灵参园', 'Cổng Hư Thiên Điện': '虚天殿大门', 'Cửa nội điện': '内殿之门', 'Hang Kim Tuyến Tằm': '金线蚕洞',
+  'Hư Thiên Điện · Nội Điện': '虚天殿 · 内殿', 'Con đường Băng Hỏa': '冰火之路', 'Đài tế Hư Thiên Đỉnh': '虚天鼎祭台', 'Tầng hai: hồ Linh Nhũ': '二层 · 灵乳池', 'Phòng Pha Phong': '破风室', 'Phòng Ngũ Hành Xích': '五行尺室', 'Trận truyền tống tầng hai': '二层传送阵', 'Hầm Ngọc Như Ý': '玉如意窖',
+  'Quỷ Vụ · Âm Minh Chi Địa · Bạo Phong Sơn': '鬼雾 · 阴冥之地 · 暴风山', 'Âm Minh Chi Địa': '阴冥之地', 'Trận hộ pháp của Nguyên Dao': '元瑶护法阵', 'Cổng sương thoát Quỷ Vụ': '鬼雾出口', 'Bạo Phong Sơn': '暴风山',
+  'Thiên Nam · Lạc Vân Tông': '天南 · 落云宗', 'Thí Kiếm Đài': '试剑台', 'Lạc Vân Điện': '落云殿', 'Bờ Vô Biên Hải': '无边海岸', 'Sơn môn Lạc Vân Tông': '落云宗山门', 'Chợ Lạc Vân': '落云集市', 'Vân Mộng Cấm Địa': '云梦禁地', 'Tàng Kinh Các Lạc Vân': '落云藏经阁', 'Luyện Đan Các': '炼丹阁', 'Động bế quan Hàn Lập': '韩立闭关洞府', 'Dãy nhà đệ tử': '弟子居所',
+  'Loạn Tinh Hải': '乱星海', 'Ngoại Tinh Hải': '外星海', 'Tiểu Hoàn Đảo': '小环岛', 'Kỳ Uyên Đảo': '奇渊岛', 'Vụ Trung Đảo': '雾中岛', 'Hải Viên Đảo': '海圆岛', 'Nội Tinh Hải': '内星海', 'Đá ngầm Anh Lý': '英鲤暗礁', 'Bờ Kỳ Uyên': '奇渊海岸', 'Vùng Anh Lý Thú': '英鲤兽海域', 'Vụ Trung hải vực': '雾中海域'
+};
+function zhOf(vi) { if (ZH[vi]) return ZH[vi]; const ps = String(vi).split(' · '); if (ps.length < 2) return ''; const o = []; for (const p of ps) { if (!ZH[p]) return ''; o.push(ZH[p]); } return o.join(' · '); }
+
+/* ---- Chống đỡ: bấm Đánh đúng lúc đòn trúng → không mất máu, choáng kẻ địch xung quanh 1 giây ---- */
+const PARRY = { win: .22, cd: .75, rad: 170 };
+function doParry(src) {
+  P.parryT = 0; P.inv = max(P.inv, .4); P.flash = .1;
+  let n = 0; for (const m of G.mons) { if (m.dead || m.clone || m.dummy || m.inv) continue; if (hyp(m.x - P.x, m.y - P.y) > PARRY.rad + (m.r || 0)) continue; m.st = m.st || {}; m.st.stun = max(m.st.stun || 0, m.boss ? .5 : 1); n++; if (m.state === 'idle' && !m.boss) m.state = 'chase'; }
+  if (src && src.x !== undefined && !src.boss) { const a = atan2(src.y - P.y, src.x - P.x); src.kx = cos(a) * 140; src.ky = sin(a) * 140; src.kt = max(src.kt || 0, .12); }
+  addFx({ k: 'ring', x: P.x, y: P.y, r: PARRY.rad, max: .45, col: '#ffe27a', w: 5 }); addFx({ k: 'ring', x: P.x, y: P.y, r: PARRY.rad * .6, max: .3, col: '#fff7d0', w: 3 });
+  emit(P.x, P.y, 26, 10, { col: ['#ffe27a', '#fff', '#7fe8c8'], sp0: 70, sp1: 190, l0: .2, l1: .5 });
+  addText(P.x, P.y - 42, 'Chống đỡ!', '#ffe27a', true, 70); sfx('hit'); sfx('buff'); shake(4); vib(35); G.parryN = (G.parryN | 0) + 1;
+}
+const _hurtPi = hurtP;
+hurtP = function (raw, st, src, h) {
+  if (G.mode === 'play' && !P.dead && P.parryT > 0 && !(P.inv > 0) && !(P.dodgeT > 0) && !G.god && !(h && (h.noPf || h.noParry || h.dot))) { doParry(src); return false; }
+  if (!G.parryTip && G.mode === 'play') { G.parryTip = 1; toast('Mẹo: bấm Đánh ngay trước khi đòn trúng để Chống đỡ'); }
+  return _hurtPi(raw, st, src, h);
+};
+
+/* ---- cập nhật: cửa sổ chống đỡ + dư ảnh né ---- */
+let _pq = 0;
+const _updXi = updX;
+updX = function (dt) {
+  _updXi(dt);
+  if (!P || !G.Z) return;
+  P.parryCd = max(0, (P.parryCd || 0) - dt); P.parryT = max(0, (P.parryT || 0) - dt);
+  if (G.mode === 'play' && !P.dead && P.atkQ > _pq + .02 && P.parryCd <= 0) { P.parryT = PARRY.win; P.parryCd = PARRY.cd; }
+  _pq = P.atkQ || 0;
+  if (!P.gh) P.gh = [];
+  if (P.dodgeT > 0 && G.mode === 'play') { P.ghT = (P.ghT || 0) - dt; if (P.ghT <= 0) { P.ghT = .03; P.gh.push({ x: P.x, y: P.y, z: P.z || 0, face: P.face, an: P.an, at: P.at, afr: P.afr, t: 0 }); } } else P.ghT = 0;
+  for (const g of P.gh) g.t += dt;
+  if (P.gh.length) P.gh = P.gh.filter(g => g.t < .42 && hyp(g.x - P.x, g.y - P.y) < 460);
+};
+function drawGhosts(Pl) {
+  const L = S.lv >= 14 ? LOOK.han2 : (S.skills.tnkp ? LOOK.han1 : LOOK.han0), k = ZM;
+  for (const g of Pl.gh) {
+    const [d, fl] = dirOf(g.face), an = g.an === 'idle' || !g.an ? 'walk' : g.an, fr = an === 'walk' ? Math.floor((g.at || 0) * 9) % 4 : an === 'atk' ? clamp(g.afr || 0, 0, 2) : 0;
+    const s = sprOf(L, d, an, fr, 2); if (!s) continue; const a = .55 * (1 - g.t / .42);
+    ctx.globalAlpha = a; blit(s, wx(g.x), wy(g.y, g.z), k, fl, maskOf(s, '#7fe8c8'));
+  }
+  ctx.globalAlpha = 1;
+}
+const _dpXi = drawPlayer;
+drawPlayer = function (Pl) {
+  if (Pl.gh && Pl.gh.length) { try { drawGhosts(Pl); } catch (e) { Pl.gh = []; } }
+  _dpXi(Pl);
+  if (Pl.parryT > 0) { const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z), k = ZM, a = Pl.face || 0; ctx.save(); ctx.globalAlpha = min(1, Pl.parryT * 7); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(sx + cos(a) * 15 * k, sy - 18 * k + sin(a) * 8 * k, 17 * k, a - 1.05, a + 1.05); ctx.stroke(); ctx.restore(); }
+};
+
+/* ---- Boss là Phàm Nhân (chưa tu tiên) yếu hơn: HP −35%, ATK −20%, DEF −25% ---- */
+const MORTAL_K = { hp: .65, atk: .8, def: .75 };
+['mocu', 'giatl', 'tonnc'].forEach(k => { if (MON[k]) MON[k].mortal = 1; });
+const _spawnMonXi = spawnMon;
+spawnMon = function (id, x, y, o) {
+  const e = _spawnMonXi(id, x, y, o); o = o || {};
+  if (e && e.boss && e.b && e.b.mortal && !o.copy && !e.mortalX) { e.mortalX = 1; e.mortal = 1; if (!o.hp) e.hp = e.hpMax = Math.round(e.hpMax * MORTAL_K.hp); e.atk *= MORTAL_K.atk; e.def = Math.round(e.def * MORTAL_K.def); }
+  return e;
+};
 
 /* ===== 08_main: vòng lặp, camera, khởi động ===== */
 const STEP = 1 / 60;
