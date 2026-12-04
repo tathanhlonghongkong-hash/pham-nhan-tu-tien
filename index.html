@@ -6428,7 +6428,7 @@ const ZH = {
 function zhOf(vi) { if (ZH[vi]) return ZH[vi]; const ps = String(vi).split(' · '); if (ps.length < 2) return ''; const o = []; for (const p of ps) { if (!ZH[p]) return ''; o.push(ZH[p]); } return o.join(' · '); }
 
 /* ---- Phản kích: bấm Đánh đúng lúc đòn trúng → không mất máu, choáng kẻ địch xung quanh 1 giây ---- */
-const PARRY = { win: .5, cd: 1.1, rad: 170 };
+const PARRY = { win: .75, cd: 1.1, rad: 170 };
 function doParry(src) {
   P.parryT = 0; P.inv = max(P.inv, .4); P.flash = .1;
   let n = 0; for (const m of G.mons) { if (m.dead || m.clone || m.dummy || m.inv) continue; if (hyp(m.x - P.x, m.y - P.y) > PARRY.rad + (m.r || 0)) continue; m.st = m.st || {}; m.st.stun = max(m.st.stun || 0, m.boss ? .5 : 1); n++; if (m.state === 'idle' && !m.boss) m.state = 'chase'; }
@@ -6508,27 +6508,6 @@ const _dpXi = drawPlayer;
 drawPlayer = function (Pl) {
   if (Pl.gh && Pl.gh.length) { try { drawGhosts(Pl); } catch (e) { Pl.gh = []; } }
   _dpXi(Pl); drawSws();
-  if (Pl === P && hasSk('tnkp') && G.mode === 'play' && !(Pl.parryT > 0) && !(Pl.parryCd > 0) && !(Pl.inv > 0) && !(Pl.dodgeT > 0) && !Pl.dead) {
-    const ttl = parryTTL();
-    if (ttl <= .85) {
-      const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z) - 22 * ZM, k = ZM, u = clamp(ttl / .85, 0, 1), now = ttl <= PARRY.win, tt = G.t;
-      ctx.save(); ctx.lineCap = 'round';
-      drawGlow(sx, sy, (36 + 14 * (1 - u)) * k, '#4be39a', (.12 + .3 * (1 - u)) * (now ? .75 + .25 * sin(tt * 26) : 1));
-      ctx.globalAlpha = .55 + .4 * (1 - u); ctx.strokeStyle = now ? '#eafff3' : '#4be39a'; ctx.lineWidth = (now ? 3.4 : 2.2) * k; ctx.beginPath(); ctx.arc(sx, sy, (15 + 44 * u) * k, 0, TAU); ctx.stroke();
-      ctx.globalAlpha = .5; ctx.strokeStyle = '#b8ffd8'; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.arc(sx, sy, 15 * k, 0, TAU); ctx.stroke();
-      if (now) { ctx.globalAlpha = .95; ctx.fillStyle = '#eafff3'; ctx.font = 'bold ' + (15 * k | 0) + 'px "Philosopher",serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#0a4a2e'; ctx.strokeText('Đánh!', sx, sy - 34 * k); ctx.fillText('Đánh!', sx, sy - 34 * k); }
-      ctx.restore();
-    }
-  }
-  if (Pl.parryT > 0 && parryThreat()) {
-    const sx = wx(Pl.x), sy = wy(Pl.y, Pl.z) - 22 * ZM, k = ZM, a = Pl.face || 0, p = Pl.parryT / PARRY.win, u = 1 - p, tt = G.t;
-    ctx.save(); ctx.lineCap = 'round';
-    drawGlow(sx, sy, 40 * k, '#4be39a', .22 + .16 * sin(tt * 22));
-    ctx.globalAlpha = min(1, p * 3); ctx.strokeStyle = '#b8ffd8'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.arc(sx, sy, (34 - 16 * u) * k, 0, TAU); ctx.stroke();
-    ctx.globalAlpha = min(1, p * 4); ctx.strokeStyle = '#4be39a'; ctx.lineWidth = 3.4 * k; ctx.beginPath(); ctx.arc(sx + cos(a) * 12 * k, sy + sin(a) * 6 * k, 21 * k, a - 1.15, a + 1.15); ctx.stroke();
-    ctx.globalAlpha = min(1, p * 3); ctx.fillStyle = '#eafff3'; for (let i = 0; i < 4; i++) { const q = tt * 9 + i * 1.571, r = (30 - 12 * u) * k; ctx.fillRect(sx + cos(q) * r - 1.5 * k, sy + sin(q) * r * .7 - 1.5 * k, 3 * k, 3 * k); }
-    ctx.restore();
-  }
 };
 
 /* ---- Boss là Phàm Nhân (chưa tu tiên) yếu hơn: HP −35%, ATK −20%, DEF −25% ---- */
